@@ -26,50 +26,73 @@ import App from './App';
 afterEach(cleanup);
 
 
-// 테스트1. 여권준비하게 체크박스 클릭시, 완료로 변경되는지 테스트 
-test('여권 준비하기를 체크하면 완료 문구가 표시된다', async () => {
+// 테스트1. 여권 체크시 항공권은 체크되지 않는지 확인
+/*
+async: 비동기 작업을 처리하는 함수 함수 안에서 await 사용할수 있게 해줌
+        작업 종료시 Promise반환함. Vitest는 그걸보고 클릭과 검사까지 끝났는지 알수 있다
+await : async만 붙였다고 모든 작업을 자동으로 기다리지 않음. 기다려야할 작업 앞에 await을 적는다.
+*/
+test('여권만 체크하면 항공권은 체크되지 않는다', async () => {
   // 1. App 화면을 준비
   render(<App />);
   const user = userEvent.setup();
 
-  // 2. 처음에는 준비 중인지 확인
-  expect(screen.getByText('아직 준비 중')).toBeInTheDocument();
+  // 2. 이름으로 체크박스 찾기
+  const passport = screen.getByRole('checkbox',{
+    name : '여권 준비하기',
+  });
 
-  // 3. 여권 체크박스를 클릭
-  await user.click(
-    screen.getByRole('checkbox', { name: '여권 준비하기' })
-  );
+  const flight = screen.getByRole('checkbox',{
+    name : '항공권 예약하기',
+  });
 
-  // 4. 완료 문구로 바뀌었는지 확인
-  expect(screen.getByText('완료!')).toBeInTheDocument();
+  //  3. 처음에는 둘다 체크되지 않았는지 확인
+  expect(passport).not.toBeChecked();
+  expect(flight).not.toBeChecked();
+
+  // 4. 여권체크박스만 클릭
+  await user.click(passport);
+
+  // 5. 여권만 체크되고 항공권 그대로인지 확인
+  expect(passport).toBeChecked();
+  expect(flight).not.toBeChecked();
+
 });
 
 
 
-// 테스트2. 여권준비하게 체크박스 클릭시, 완료로 변경 이후 재클릭시 아직 준비 중으로 변경되는지 테스트
-
-test('체크했다가 해제하면 아직 준비 중이 표시된다', async () => {
+// 테스트2. 여권을 체크했다가 해제해도 항공권은 체크되지 않는지 확인 테스트
+test('여권을 체크했다가 해제해도 항공권은 체크되지 않는다', async () => {
       // 1. App 화면을 준비
   render(<App />);
   const user = userEvent.setup();
 
-  // 2. 처음에는 준비 중인지 확인
-  expect(screen.getByText('아직 준비 중')).toBeInTheDocument();
 
-  // 3. 여권 체크박스를 클릭
-  await user.click(
-    screen.getByRole('checkbox', { name: '여권 준비하기' })
-  );
+  // 2. 이름으로 체크박스 찾기
+  const passport = screen.getByRole('checkbox',{
+    name : '여권 준비하기',
+  });
 
-    // 4. 완료 문구 테스트  
-    expect(screen.getByText('완료!')).toBeInTheDocument();
+  const flight = screen.getByRole('checkbox',{
+    name : '항공권 예약하기',
+  });
 
-    // 3. 다시 여권 체크박스를 클릭
-  await user.click(
-    screen.getByRole('checkbox', { name: '여권 준비하기' })
-  );
+  //  3. 처음에는 둘다 체크되지 않았는지 확인
+  expect(passport).not.toBeChecked();
+  expect(flight).not.toBeChecked();
 
-    // 5. 아직 준비 중으로 문구 변경됐는지 확인하기
-    expect(screen.getByText('아직 준비 중')).toBeInTheDocument();
+  // 4. 여권체크박스만 클릭
+  await user.click(passport);
+
+  // 5. 여권만 체크되고 항공권 그대로인지 확인
+  expect(passport).toBeChecked();
+  expect(flight).not.toBeChecked();
+
+  // 6. 여권 체크박스를 다시 클릭해서 해제
+  await user.click(passport);
+
+  // 7. 여권과 항공권 모두 체크되지 않았는지 확인
+  expect(passport).not.toBeChecked();
+  expect(flight).not.toBeChecked();
 
 });
