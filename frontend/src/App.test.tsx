@@ -91,8 +91,40 @@ test('여권을 체크했다가 해제해도 항공권은 체크되지 않는다
   // 6. 여권 체크박스를 다시 클릭해서 해제
   await user.click(passport);
 
+
   // 7. 여권과 항공권 모두 체크되지 않았는지 확인
   expect(passport).not.toBeChecked();
   expect(flight).not.toBeChecked();
+
+});
+
+// 테스트 3. 전체 준비 진행률 
+test('updates progress when a checklist item is checked and unchecked', async () => {
+
+  // Given
+  const user = userEvent.setup();
+  render(<App />);
+ 
+  const passport = screen.getByRole('checkbox',{
+  name : '여권 준비하기',
+  });
+
+  const progress = screen.getByRole('progressbar');
+  expect(passport).not.toBeChecked();
+  expect(progress).toHaveAttribute('value','0'); // toHaveAttribute속성값 확인 함수
+
+  // When 
+  await user.click(passport);
+
+  // Then
+  expect(passport).toBeChecked(); // 추가
+  expect(progress).toHaveAttribute('value','25'); // toHaveAttribute속성값 확인 함수
+
+  // When (다시 클릭)
+  await user.click(passport);
+
+  // Then (체크해제 되고 값 0 이 됨)
+  expect(passport).not.toBeChecked();
+  expect(progress).toHaveAttribute('value','0'); // toHaveAttribute속성값 확인 함수
 
 });
