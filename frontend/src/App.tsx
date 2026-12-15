@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './App.css';
 
 function App() {
   const checklistItems = [
@@ -9,7 +10,17 @@ function App() {
   ];
   
   const [items, setItems] = useState(checklistItems);
+
   
+// 전체 준비 진행률 구하기  
+  const totalCount = items.length; // 전체 카운트
+
+  const completedCount = items.filter(item => item.completed).length;  // 완료한 항목 개수
+
+  const progress = totalCount === 0 ? 0 : completedCount/totalCount*100; // 전체 진행률 계산
+  
+
+
   function toggleItem(id: number) {
     setItems((prevItems) => 
       prevItems.map((item) =>
@@ -19,31 +30,57 @@ function App() {
     );
   }
   return (
-      <div>
-        <h1>메이플라이프 🍁</h1>
-        <h2>출국 준비</h2>
-        <ul>
-          {items.map((item => (
-            <li key={item.id}>
-              <label>
+  <div className="app">
+    {/* 상단 메뉴 */}
+    <header className="app-header">
+      <span className="app-logo">🍁 My Maple Life</span>
+      <span className="user-avatar">J</span>
+    </header>
+
+    <main className="dashboard">
+      {/* 인사말: 이름은 나중에 로그인 정보와 연결 */}
+      <section className="welcome">
+        <h1>안녕하세요, Jin님</h1>
+        <p>현재 단계: 출국 준비</p>
+      </section>
+    
+    {/* 전체 준비 진행률 */}
+      <section className="progress-card">
+        <h2>전체 준비 진행률</h2>
+        <strong>{progress}%</strong>
+        <p>{completedCount} / {totalCount} 완료 </p>
+
+        <progress value={progress} max={100}/> 
+      </section>
+      {/* 체크리스트 카드 */}
+      <section className="checklist-card">
+        <h2>전체 체크리스트</h2>
+        <p className="section-description">
+          준비한 항목을 하나씩 체크해 보세요.
+        </p>
+        <h3 className="stage-title">출국 준비</h3>
+        <ul className="checklist">
+          {items.map((item) => (
+            <li className="checklist-item" key={item.id}>
+              <label className="checklist-label">
                 <input
                   type="checkbox"
                   checked={item.completed}
                   onChange={() => toggleItem(item.id)}
                 />
-                {item.title}
+                <span>{item.title}</span>
               </label>
 
-              <span>
-                {' '}
+              <span className="item-status">
                 {item.completed ? '완료!' : '아직 준비 중'}
               </span>
             </li>
-          )))}
-
+          ))}
         </ul>
-      </div>
-  );
+      </section>
+    </main>
+  </div>
+);
 }
 export default App;
 
