@@ -1,16 +1,23 @@
 import { useState } from 'react';
 import './App.css';
 
+// 타입지정하기
+type  ChecklistItem = {
+  id : number;
+  title: string;
+  completed: boolean;
+}
+
 function App() {
-  const checklistItems = [
-  { id: 1, title: '여권 준비하기', completed: false },
+  const checklistItems: ChecklistItem[] = [
+  { id: '1', title: '여권 준비하기', completed: false },
   { id: 2, title: '항공권 예약하기', completed: false},
   { id: 3, title: '워홀 보험 가입하기', completed: false },
   { id: 4, title: '짐 싸기', completed: false },
   ];
   
-  const [items, setItems] = useState(checklistItems);
-
+//const [items, setItems] = useState<ChecklistItem[]>(checklistItems);
+const [items, setItems] = useState(checklistItems); 
   
 // 전체 준비 진행률 구하기  
   const totalCount = items.length; // 전체 카운트

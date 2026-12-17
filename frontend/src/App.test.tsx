@@ -128,3 +128,39 @@ test('updates progress when a checklist item is checked and unchecked', async ()
   expect(progress).toHaveAttribute('value','0'); // toHaveAttribute속성값 확인 함수
 
 });
+
+
+// 테스트 4. 전체 준비 진행률 
+test('updates progress when all checklist items are checked everything and unchecked', async () => {
+  // Given
+  const user = userEvent.setup();
+  render(<App />);
+ 
+  const checkboxes = screen.getAllByRole('checkbox'); // * 화면에 있는 모든 체크박스 배열로 가져오기
+  const progress = screen.getByRole('progressbar');
+
+  // When 
+  for (const checkbox of checkboxes) {
+    await user.click(checkbox);
+  } // forEach는 비동기 콜백의 완료를 기다리지 않으므로
+  // 순차적으로 클릭하기 위해 for...of 사용 
+
+  // Then
+  checkboxes.forEach((checkbox) => expect(checkbox).toBeChecked()); // 검증은 forEach 사용가능.
+  expect(progress).toHaveAttribute('value','100'); // toHaveAttribute속성값 확인 함수
+
+
+ // 다시 체크해제 
+ // When 
+  for (const checkbox of checkboxes) {
+    await user.click(checkbox);
+  } // forEach는 비동기 콜백의 완료를 기다리지 않으므로
+  // 순차적으로 클릭하기 위해 for...of 사용 
+
+  // then
+  checkboxes.forEach((checkbox) => expect(checkbox).not.toBeChecked()); // 검증은 forEach 사용가능.
+  expect(progress).toHaveAttribute('value','0');
+
+});
+
+
