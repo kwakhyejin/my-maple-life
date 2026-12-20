@@ -109,7 +109,9 @@ test('updates progress when a checklist item is checked and unchecked', async ()
   name : '여권 준비하기',
   });
 
-  const progress = screen.getByRole('progressbar');
+  const progress = screen.getByRole('progressbar',{
+    name : '전체 준비 진행률'
+  });
   expect(passport).not.toBeChecked();
   expect(progress).toHaveAttribute('value','0'); // toHaveAttribute속성값 확인 함수
 
@@ -118,7 +120,7 @@ test('updates progress when a checklist item is checked and unchecked', async ()
 
   // Then
   expect(passport).toBeChecked(); // 추가
-  expect(progress).toHaveAttribute('value','25'); // toHaveAttribute속성값 확인 함수
+  expect(progress).toHaveAttribute('value','13'); // toHaveAttribute속성값 확인 함수
 
   // When (다시 클릭)
   await user.click(passport);
@@ -137,7 +139,9 @@ test('updates progress when all checklist items are checked everything and unche
   render(<App />);
  
   const checkboxes = screen.getAllByRole('checkbox'); // * 화면에 있는 모든 체크박스 배열로 가져오기
-  const progress = screen.getByRole('progressbar');
+  const progress = screen.getByRole('progressbar', {
+    name : '전체 준비 진행률',
+  });
 
   // When 
   for (const checkbox of checkboxes) {
@@ -163,4 +167,39 @@ test('updates progress when all checklist items are checked everything and unche
 
 });
 
+// test5. 단계별 진행률 독립성 확인
+//시나리오. 출국준비 단계 - 여권준비하기만 체크한 상황
+test('updates only the overall and relevant step progress', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  // Given
+  // 1. 여권 준비하기 체크박스 찾기
+  const passport = screen.getByRole('checkbox',{
+  name : '여권 준비하기',
+  });
+  
+  // 2. 진행률 바 4개 각각 찾기
+  const totalProgress = screen.getByRole('progressbar', {
+    name : '전체 준비 진행률',
+  });
+  const departureProgress = screen.getByRole('progressbar', {
+    name : '출국 준비',
+  });
+  const earlyProgress = screen.getByRole('progressbar', {
+    name : '초기 정착',
+  });
+  const afterProgress = screen.getByRole('progressbar', {
+    name : '정착 이후',
+  });
 
+  // When
+  // 3. 여권 준비하게 체크박스 클릭
+  await user.click(passport);
+
+  // Then
+  // 4. 전체준비 진행률 13% , 출국 준비 25%, 초기정착 0, 정착 이후0
+    expect(totalProgress).toHaveAttribute('value','13');
+    expect(departureProgress).toHaveAttribute('value','25');
+    expect(earlyProgress).toHaveAttribute('value','0');
+    expect(afterProgress).toHaveAttribute('value','0');    
+})
