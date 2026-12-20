@@ -2,37 +2,45 @@ import { useState } from 'react';
 import './App.css';
 import ProgressCard  from './components/ProgressCard';
 // import * as ProgressCard from './components/Card'; 함수 전체 가져오기 but, export하지 않은건 가져올수 없다.
-
-// 타입지정하기
-type  ChecklistItem = {
-  id : number;
-  title: string;
-  completed: boolean;
-}
+import type { ChecklistItem } from './types/checklists';
+import ChecklistSection from './components/ChecklistSection';
 
 function App() {
   const checklistItems: ChecklistItem[] = [
-  { id: 1, title: '여권 준비하기', completed: false },
-  { id: 2, title: '항공권 예약하기', completed: false},
-  { id: 3, title: '워홀 보험 가입하기', completed: false },
-  { id: 4, title: '짐 싸기', completed: false },
-  ];
+  { id: 1, title: '여권 준비하기', completed: false, step: '출국 준비' },
+  { id: 2, title: '항공권 예약하기', completed: false, step: '출국 준비'},
+  { id: 3, title: '워홀 보험 가입하기', completed: false, step: '출국 준비' },
+  { id: 4, title: '짐 싸기', completed: false, step: '출국 준비' },
+  { id: 5, title: 'SIN 번호 발급받기', completed: false, step: '초기 정착' },
+  { id: 6, title: '캐나다 은행 계좌 개설하기', completed: false, step: '초기 정착' },
+  { id: 7, title: '이력서 작성하기', completed: false, step: '정착 이후' },
+  { id: 8, title: '구직 활동하기', completed: false, step: '정착 이후' }
+];
   
 // 타입 추론
 const [items, setItems] = useState(checklistItems);
-
 // 타입 명시
 //const [items, setItems] = useState<ChecklistItem[]>(checklistItems);
   
+// 단계별 체크리스트 분류
+const departureItems = items.filter(
+  (item) => item.step === '출국 준비'
+);
+const earlyItems = items.filter(
+  (item) => item.step === '초기 정착'
+);
+const afterItems = items.filter(
+  (item) => item.step === '정착 이후'
+);
+
+
 // 전체 준비 진행률 구하기  
-  const totalCount = items.length; // 전체 카운트
+// const totalCount = items.length; // 전체 카운트
 
-  const completedCount = items.filter(item => item.completed).length;  // 완료한 항목 개수
+// const completedCount = items.filter(item => item.completed).length;  // 완료한 항목 개수
 
-  const progress = totalCount === 0 ? 0 : completedCount/totalCount*100; // 전체 진행률 계산
+//const progress = totalCount === 0 ? 0 : completedCount/totalCount*100; // 전체 진행률 계산
   
-
-
   function toggleItem(id: number) {
     setItems((prevItems) => 
       prevItems.map((item) =>
@@ -41,6 +49,27 @@ const [items, setItems] = useState(checklistItems);
         : item) 
     );
   }
+
+  // 전체 및 단계별 진행률 계산
+  function calculateProgress(items: ChecklistItem[]) {
+    const totalCount = items.length;  // 단계별 항목의 개수 전체 카운트
+    const completedCount = items.filter((item) => item.completed).length; // 완료된 항목 개수 카운트
+    
+    // 프로그레스바 수치위해 완료 / 전체 항목을 백분율로 계산
+    const progress = totalCount === 0 
+      ? 0 
+      : Math.round((completedCount / totalCount) * 100);
+    return { totalCount, completedCount, progress };
+  }
+
+  // 전체 진행률
+  const totalProgress = calculateProgress(items);
+
+  // 단계별 진행률
+  const departureProgress = calculateProgress(departureItems); // 출국준비항목 진행률
+  const earlyProgress = calculateProgress(earlyItems);  // 초기 정착 항목 진행률
+  const afterProgress = calculateProgress(afterItems);  // 정착 이후 항목 진행률
+
   return (
   <div className="app">
     {/* 상단 메뉴 */}
@@ -55,39 +84,58 @@ const [items, setItems] = useState(checklistItems);
         <h1>안녕하세요, Jin님</h1>
         <p>현재 단계: 출국 준비</p>
       </section>
-    
-    {/* 전체 준비 진행률 */}
-    <ProgressCard
-      title="전체 준비 진행률"
-      progress={progress}
-      completedCount={completedCount}
-      totalCount={totalCount}
-    />      
+      <div className="progress-container">
+        {/* 전체 준비 진행률 */}
+        <ProgressCard
+          title="전체 준비 진행률"
+          totalCount={totalProgress.totalCount}
+          completedCount={totalProgress.completedCount}
+          progress={totalProgress.progress}
+        />     
+        {/* 출국 준비 진행률 */}
+        <ProgressCard
+          title="출국 준비"
+          totalCount={departureProgress.totalCount}
+          completedCount={departureProgress.completedCount}
+          progress={departureProgress.progress}
+        />     
+        {/* 초기 정착 진행률 */}
+        <ProgressCard
+          title="초기 정착"
+          totalCount={earlyProgress.totalCount}
+          completedCount={earlyProgress.completedCount}
+          progress={earlyProgress.progress}
+        />     
+        {/* 정착 이후 진행률 */}
+        <ProgressCard
+          title="정착 이후"
+          totalCount={afterProgress.totalCount}
+          completedCount={afterProgress.completedCount}
+          progress={afterProgress.progress}
+        />     
+      </div>
       {/* 체크리스트 카드 */}
       <section className="checklist-card">
         <h2>전체 체크리스트</h2>
         <p className="section-description">
           준비한 항목을 하나씩 체크해 보세요.
         </p>
-        <h3 className="stage-title">출국 준비</h3>
-        <ul className="checklist">
-          {items.map((item) => (
-            <li className="checklist-item" key={item.id}>
-              <label className="checklist-label">
-                <input
-                  type="checkbox"
-                  checked={item.completed}
-                  onChange={() => toggleItem(item.id)}
-                />
-                <span>{item.title}</span>
-              </label>
 
-              <span className="item-status">
-                {item.completed ? '완료!' : '아직 준비 중'}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <ChecklistSection
+          title='출국 준비'
+          items={departureItems}
+          onToggle={toggleItem}
+        />         
+        <ChecklistSection
+          title='초기 정착'
+          items={earlyItems}
+          onToggle={toggleItem}
+        />  
+        <ChecklistSection
+          title='정착 이후'
+          items={afterItems}
+          onToggle={toggleItem}
+        />
       </section>
     </main>
   </div>

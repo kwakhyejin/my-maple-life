@@ -11,7 +11,10 @@ function ProgressCard(props: ProgressCard) {
             <h2>{props.title}</h2>
             <strong>{props.progress}</strong>
             <p>{props.completedCount} / {props.totalCount} 완료</p>
-            <progress value={props.progress} max={100} />
+            <progress 
+                aria-label ={props.title}
+                value={props.progress} 
+                max={100} />
         </section>
     );
 }

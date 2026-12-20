@@ -17,8 +17,8 @@
     "jsx": "react-jsx",
 
     /* Linting */
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
+    "noUnusedLocals": true, // 사용하지 않는 지역변수 검사
+    "noUnusedParameters": true, // 사용하지 않는 매개변수 검사
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
