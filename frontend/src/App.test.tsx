@@ -9,7 +9,7 @@ import { afterEach, expect, test } from 'vitest';
 - test → 테스트 하나를 정의해.
 */
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 /*
 React 화면을 테스트할 때 사용할 함수와 객체를 가져와.
 - cleanup → 테스트에서 띄운 컴포넌트를 정리해.
@@ -203,3 +203,160 @@ test('updates only the overall and relevant step progress', async () => {
     expect(earlyProgress).toHaveAttribute('value','0');
     expect(afterProgress).toHaveAttribute('value','0');    
 })
+
+/*crud 테스트 코드 작성*/
+// 1. 정상적인 항목 추가
+test('adds a new item only to the selected step', async () => {
+
+  const user = userEvent.setup();
+  render(<App />);
+  // Given
+  // 출국 준비 영역 찾기
+  const departureSection = screen.getByRole('region', {
+    name: '출국 준비',
+  });
+
+  // 출국 준비 영역 안에서 입력창 찾기
+  const input = within(departureSection).getByRole('textbox');
+
+  // 출국 준비 영역 안에서 추가 버튼 찾기
+  const addButton = within(departureSection).getByRole('button', {
+    name: '추가'
+  });
+
+  // when
+  await user.type(input, '국제운전면허증 발급하기');
+  await user.click(addButton);
+
+  // then
+  const newItem = within(departureSection).getByRole('checkbox', {
+    name: '국제운전면허증 발급하기',
+  });
+
+  expect(newItem).toBeInTheDocument();// 화면에 존재하는지 확인
+  expect(newItem).not.toBeChecked();  // 미완료 상태인지 확인
+  expect(input).toHaveValue('');  // 값이 비었는지 확인
+
+  const earlySection = screen.getByRole('region', {
+    name : '초기 정착',
+  }); // 요소가 1개일때
+
+  const afterSection = screen.getByRole('region', {
+    name : '정착 이후'
+  });
+
+  expect(
+    within(earlySection).queryByRole('checkbox',{
+      name: '국제운전면허증 발급하기',
+    }) // queryByRole 요소가 없을때 오류 발생 queryByRole 요소 없으면 null반환함
+  ).not.toBeInTheDocument();  // 화면에 존재하지 않는지 확인
+
+
+  expect(
+    within(afterSection).queryByRole('checkbox',{
+      name: '국제운전면허증 발급하기',
+    })
+  ).not.toBeInTheDocument();
+
+});
+
+// 2. 유효성 검사(빈문자열 입력, 공백만 입력, 기존 항목 개수 유지)
+test('does not add an item when the input is empty or whitespace', async () => {
+  // Given
+  const user = userEvent.setup();
+  render(<App />);
+
+  // 출국 준비 영역 찾기
+  const departureSection = screen.getByRole('region', {
+    name: '출국 준비',
+  });
+  // 출국 준비 영역 안에서 입력창 찾기
+  const input = within(departureSection).getByRole('textbox');
+
+  // 출국 준비 영역 안에서 추가 버튼 찾기
+  const addButton = within(departureSection).getByRole('button', {
+    name: '추가'
+  });
+
+  // 기존 체크박스 개수 저장
+  const beforeCount = within(departureSection).getAllByRole('checkbox').length;
+
+  // When -빈 문자열 상태에서 추가 버튼 클릭
+  await user.click(addButton);
+
+  // Then - 기존 항목 개수 유지
+  expect(within(departureSection).getAllByRole('checkbox')).toHaveLength(beforeCount);
+
+  // When - 공백만 입력하고 추가 버튼 클릭
+  await user.type(input, ' ');
+  await user.click(addButton);
+
+  // Then - 기존 항목 개수 유지
+  expect(within(departureSection).getAllByRole('checkbox'))
+    .toHaveLength(beforeCount);
+
+});
+
+// 3. 진행률 계산
+/*  1. 최초에 모든 단계 0%인지 확인
+    2. 출국 준비 단계에서 여권 준비하기 체크후 전체 진행률 13%, 출국준비 25%, 나머지 단계 0%인지 확인
+    3. 출국 준비 단계에 항목 추가후 전체 진행률 11%, 출국준비20%, 나머지 0% 인지 확인 */
+test('recalculates progress when a new item is added', async () => {
+  // 1-1. Given
+  const user = userEvent.setup();
+  render(<App />);
+
+  // 1-2. 진행률 바 4개 각각 찾기
+  const totalProgress = screen.getByRole('progressbar', {
+    name : '전체 준비 진행률',
+  });
+  const departureProgress = screen.getByRole('progressbar', {
+    name : '출국 준비',
+  });
+  const earlyProgress = screen.getByRole('progressbar', {
+    name : '초기 정착',
+  });
+  const afterProgress = screen.getByRole('progressbar', {
+    name : '정착 이후',
+  });
+
+  // 1-3. Then - 최초 0%인지 확인 
+  expect(totalProgress).toHaveAttribute('value','0');
+  expect(departureProgress).toHaveAttribute('value','0');
+  expect(earlyProgress).toHaveAttribute('value','0');
+  expect(afterProgress).toHaveAttribute('value','0');    
+
+  // 2-1. Given 여권 준비하기 체크
+  const passport = screen.getByRole('checkbox',{
+  name : '여권 준비하기',
+  });
+
+  // 2-2. When 여권 준비하기 클릭
+  await user.click(passport);
+
+  // 2-3. Then 전체준비 진행률 13% , 출국 준비 25%, 초기정착 0, 정착 이후0
+  expect(totalProgress).toHaveAttribute('value','13');
+  expect(departureProgress).toHaveAttribute('value','25');
+  expect(earlyProgress).toHaveAttribute('value','0');
+  expect(afterProgress).toHaveAttribute('value','0');    
+
+  // 3-1. Given 
+  const departureSection = screen.getByRole('region', {
+    name: '출국 준비',
+  });
+  const input = within(departureSection).getByRole('textbox');
+  const addButton = within(departureSection).getByRole('button', {
+    name: '추가'
+  });
+
+  // 3-2. when
+  await user.type(input, '국제운전면허증 발급하기');
+  await user.click(addButton);
+
+  // 3-3. Then
+  expect(totalProgress).toHaveAttribute('value','11');
+  expect(departureProgress).toHaveAttribute('value','20');
+  expect(earlyProgress).toHaveAttribute('value','0');
+  expect(afterProgress).toHaveAttribute('value','0');    
+
+});

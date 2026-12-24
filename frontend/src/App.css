@@ -151,3 +151,79 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* 체크리스트 기본 점 및 들여쓰기 제거 */
+.checklist-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+
+/* 체크리스트 항목 간격 */
+.checklist-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf2ef;
+}
+
+/* 체크박스 색상 */
+.checklist-list input[type="checkbox"] {
+  accent-color: #286348;
+  width: 18px;
+  height: 18px;
+  margin-right: 10px;
+  cursor: pointer;
+}
+
+/* 항목 추가 영역 */
+.checklist-form {
+  display: flex;
+  gap: 10px;
+  max-width: 480px;
+  margin: 20px 0 36px;
+}
+
+/* 입력창 */
+.checklist-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid #dce6df;
+  border-radius: 10px;
+  background-color: #f8fbf9;
+  font-size: 14px;
+  color: #263c30;
+  transition: 0.2s;
+}
+
+/* 입력창 클릭 시 */
+.checklist-form input:focus {
+  outline: none;
+  border-color: #286348;
+  box-shadow: 0 0 0 3px rgba(40, 99, 72, 0.12);
+}
+
+/* 추가 버튼 */
+.checklist-form button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  background-color: #286348;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+/* 버튼에 마우스를 올렸을 때 */
+.checklist-form button:hover {
+  background-color: #194832;
+}
+
+.checklist-section {
+  text-align: left;
+  padding: 20px;
+}
