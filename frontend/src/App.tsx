@@ -2,19 +2,19 @@ import { useState } from 'react';
 import './App.css';
 import ProgressCard  from './components/ProgressCard';
 // import * as ProgressCard from './components/Card'; 함수 전체 가져오기 but, export하지 않은건 가져올수 없다.
-import type { ChecklistItem } from './types/checklists';
+import type { ChecklistItem, Step } from './types/checklists';
 import ChecklistSection from './components/ChecklistSection';
 
 function App() {
   const checklistItems: ChecklistItem[] = [
-  { id: 1, title: '여권 준비하기', completed: false, step: '출국 준비' },
-  { id: 2, title: '항공권 예약하기', completed: false, step: '출국 준비'},
-  { id: 3, title: '워홀 보험 가입하기', completed: false, step: '출국 준비' },
-  { id: 4, title: '짐 싸기', completed: false, step: '출국 준비' },
-  { id: 5, title: 'SIN 번호 발급받기', completed: false, step: '초기 정착' },
-  { id: 6, title: '캐나다 은행 계좌 개설하기', completed: false, step: '초기 정착' },
-  { id: 7, title: '이력서 작성하기', completed: false, step: '정착 이후' },
-  { id: 8, title: '구직 활동하기', completed: false, step: '정착 이후' }
+  { id: 1, title: '여권 준비하기', completed: false, step: '출국 준비', templateId: 101 },
+  { id: 2, title: '항공권 예약하기', completed: false, step: '출국 준비', templateId: 102},
+  { id: 3, title: '워홀 보험 가입하기', completed: false, step: '출국 준비', templateId: 103 },
+  { id: 4, title: '짐 싸기', completed: false, step: '출국 준비', templateId: 104 },
+  { id: 5, title: 'SIN 번호 발급받기', completed: false, step: '초기 정착', templateId: 105 },
+  { id: 6, title: '캐나다 은행 계좌 개설하기', completed: false, step: '초기 정착', templateId: 106 },
+  { id: 7, title: '이력서 작성하기', completed: false, step: '정착 이후', templateId: 107 },
+  { id: 8, title: '구직 활동하기', completed: false, step: '정착 이후', templateId: 108 }
 ];
   
 // 타입 추론
@@ -48,6 +48,19 @@ const afterItems = items.filter(
       ? {...item, completed: !item.completed}
         : item) 
     );
+  }
+
+  function addItem(step: Step, title: string) {
+    setItems((prevItems) => {
+      const newItem: ChecklistItem = {
+        id: Math.max(0, ...prevItems.map(item => item.id)) + 1,
+        title: title,
+        completed: false,
+        step: step,
+        templateId: null,
+      };
+        return [...prevItems, newItem];
+    });
   }
 
   // 전체 및 단계별 진행률 계산
@@ -125,16 +138,20 @@ const afterItems = items.filter(
           title='출국 준비'
           items={departureItems}
           onToggle={toggleItem}
+          onAdd={addItem}
         />         
         <ChecklistSection
           title='초기 정착'
           items={earlyItems}
           onToggle={toggleItem}
+          onAdd={addItem}
+
         />  
         <ChecklistSection
           title='정착 이후'
           items={afterItems}
           onToggle={toggleItem}
+          onAdd={addItem}
         />
       </section>
     </main>
