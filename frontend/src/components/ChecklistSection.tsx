@@ -11,11 +11,16 @@ type ChecklistSectionProps = {
     items: ChecklistItem[];
     onToggle: (id: number) => void;
     onAdd: (step: Step, title: string) => void;
+    onUpadate: (id: number, title: string) => void;
 };
 
 function ChecklistSection(props: ChecklistSectionProps) {
     const [title, setTitle] = useState('');
 
+    // 수정 중인 항목의 ID 관리 
+    const [editingId, setEditingId] = useState<number | null>(null);
+    const [editingTitle, setEditingTitle] = useState('');
+   
   return (
     <section className="checklist-section" 
              aria-label={props.title}>
@@ -23,6 +28,45 @@ function ChecklistSection(props: ChecklistSectionProps) {
         <ul className="checklist-list">
             {props.items.map((item) => (
                 <li key ={item.id}>
+                    {editingId === item.id ? (
+                        // 수정 모드
+                        <>
+                            <input 
+                                type="text" className="edit-input"
+                                value={editingTitle}
+                                onChange={(event) => setEditingTitle(event.target.value)}
+                                aria-label="항목 제목 수정"
+                            />
+                            <button 
+                                type="button" className="btn-save"
+                                onClick={() => {
+                                    const trimmedTitle = editingTitle.trim();
+
+                                    if (trimmedTitle === '') {
+                                        return;
+                                    }
+
+                                    props.onUpadate(item.id, trimmedTitle);
+
+                                    setEditingId(null);
+                                    setEditingTitle('');
+                                }}
+                            >
+                                저장
+                            </button>
+                            <button
+                                type="button" className="btn-cancel"
+                                onClick={() => {
+                                    setEditingId(null);
+                                    setEditingTitle('');
+                                }}
+                            >
+                            취소
+                            </button>
+                        </>
+                    ) : (
+                        // 일반 모드
+                    <>
                     <label>
                         <input 
                             type="checkbox"
@@ -34,7 +78,18 @@ function ChecklistSection(props: ChecklistSectionProps) {
                     <span>
                         {' '}
                         {item.completed ? '완료!' : '아직 준비 중'}
+                        {item.templateId === null && (
+                            <button type="button" className="btn-edit"
+                                    onClick={() => {
+                                        setEditingId(item.id);
+                                        setEditingTitle(item.title);
+                                    }}>
+                                수정
+                            </button>
+                        )}
                     </span>
+                    </>
+                )}
                 </li>
             ))}
         </ul>
