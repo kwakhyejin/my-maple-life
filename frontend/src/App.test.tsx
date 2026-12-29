@@ -211,154 +211,227 @@ describe('Progress calculation', () => {
 });
 /*crud 테스트 코드 작성*/
 
-describe('Adding checklist items', () => {
-  // 1. 정상적인 항목 추가
-  test('adds a new item only to the selected step', async () => {
+  describe('Adding checklist items', () => {
+    // 1. 정상적인 항목 추가
+    test('adds a new item only to the selected step', async () => {
 
-    const user = userEvent.setup();
-    render(<App />);
-    // Given
-    // 출국 준비 영역 찾기
-    const departureSection = getSection('출국 준비');
-
-    // 출국 준비 영역 안에서 입력창 찾기
-    const input = within(departureSection).getByRole('textbox');
-
-    // 출국 준비 영역 안에서 추가 버튼 찾기
-    const addButton = within(departureSection).getByRole('button', {
-      name: '추가'
-    });
-
-    // when
-    await user.type(input, '국제운전면허증 발급하기');
-    await user.click(addButton);
-
-    // then
-    const newItem = within(departureSection).getByRole('checkbox', {
-      name: '국제운전면허증 발급하기',
-    });
-
-    expect(newItem).toBeInTheDocument();// 화면에 존재하는지 확인
-    expect(newItem).not.toBeChecked();  // 미완료 상태인지 확인
-    expect(input).toHaveValue('');  // 값이 비었는지 확인
-
-    const earlySection = getSection('초기 정착');
-
-    const afterSection = getSection('정착 이후');
-
-    expect(
-      within(earlySection).queryByRole('checkbox',{
-        name: '국제운전면허증 발급하기',
-      }) // queryByRole 요소가 없을때 오류 발생 queryByRole 요소 없으면 null반환함
-    ).not.toBeInTheDocument();  // 화면에 존재하지 않는지 확인
-
-
-    expect(
-      within(afterSection).queryByRole('checkbox',{
-        name: '국제운전면허증 발급하기',
-      })
-    ).not.toBeInTheDocument();
-
-  });
-
-  // 2. 유효성 검사(빈문자열 입력, 공백만 입력, 기존 항목 개수 유지)
-  test('does not add an item when the input is empty or whitespace', async () => {
-    // Given
-    const user = userEvent.setup();
-    render(<App />);
-
-    // 출국 준비 영역 찾기
-    const departureSection = getSection('출국 준비');
+      const user = userEvent.setup();
+      render(<App />);
+      // Given
+      // 출국 준비 영역 찾기
+      const departureSection = getSection('출국 준비');
 
       // 출국 준비 영역 안에서 입력창 찾기
-    const input = within(departureSection).getByRole('textbox');
+      const input = within(departureSection).getByRole('textbox');
 
-    // 출국 준비 영역 안에서 추가 버튼 찾기
-    const addButton = within(departureSection).getByRole('button', {
-      name: '추가'
+      // 출국 준비 영역 안에서 추가 버튼 찾기
+      const addButton = within(departureSection).getByRole('button', {
+        name: '추가'
+      });
+
+      // when
+      await user.type(input, '국제운전면허증 발급하기');
+      await user.click(addButton);
+
+      // then
+      const newItem = within(departureSection).getByRole('checkbox', {
+        name: '국제운전면허증 발급하기',
+      });
+
+      expect(newItem).toBeInTheDocument();// 화면에 존재하는지 확인
+      expect(newItem).not.toBeChecked();  // 미완료 상태인지 확인
+      expect(input).toHaveValue('');  // 값이 비었는지 확인
+
+      const earlySection = getSection('초기 정착');
+
+      const afterSection = getSection('정착 이후');
+
+      expect(
+        within(earlySection).queryByRole('checkbox',{
+          name: '국제운전면허증 발급하기',
+        }) // queryByRole 요소가 없을때 오류 발생 queryByRole 요소 없으면 null반환함
+      ).not.toBeInTheDocument();  // 화면에 존재하지 않는지 확인
+
+
+      expect(
+        within(afterSection).queryByRole('checkbox',{
+          name: '국제운전면허증 발급하기',
+        })
+      ).not.toBeInTheDocument();
+
     });
 
-    // 기존 체크박스 개수 저장
-    const beforeCount = within(departureSection).getAllByRole('checkbox').length;
+    // 2. 유효성 검사(빈문자열 입력, 공백만 입력, 기존 항목 개수 유지)
+    test('does not add an item when the input is empty or whitespace', async () => {
+      // Given
+      const user = userEvent.setup();
+      render(<App />);
 
-    // When -빈 문자열 상태에서 추가 버튼 클릭
-    await user.click(addButton);
+      // 출국 준비 영역 찾기
+      const departureSection = getSection('출국 준비');
 
-    // Then - 기존 항목 개수 유지
-    expect(within(departureSection).getAllByRole('checkbox')).toHaveLength(beforeCount);
+        // 출국 준비 영역 안에서 입력창 찾기
+      const input = within(departureSection).getByRole('textbox');
 
-    // When - 공백만 입력하고 추가 버튼 클릭
-    await user.type(input, ' ');
-    await user.click(addButton);
+      // 출국 준비 영역 안에서 추가 버튼 찾기
+      const addButton = within(departureSection).getByRole('button', {
+        name: '추가'
+      });
 
-    // Then - 기존 항목 개수 유지
-    expect(within(departureSection).getAllByRole('checkbox'))
-      .toHaveLength(beforeCount);
+      // 기존 체크박스 개수 저장
+      const beforeCount = within(departureSection).getAllByRole('checkbox').length;
 
-  });
+      // When -빈 문자열 상태에서 추가 버튼 클릭
+      await user.click(addButton);
 
-  // 3. 진행률 계산
-  /*  1. 최초에 모든 단계 0%인지 확인
-      2. 출국 준비 단계에서 여권 준비하기 체크후 전체 진행률 13%, 출국준비 25%, 나머지 단계 0%인지 확인
-      3. 출국 준비 단계에 항목 추가후 전체 진행률 11%, 출국준비20%, 나머지 0% 인지 확인 */
-  test('recalculates progress when a new item is added', async () => {
-    // 1-1. Given
-    const user = userEvent.setup();
-    render(<App />);
+      // Then - 기존 항목 개수 유지
+      expect(within(departureSection).getAllByRole('checkbox')).toHaveLength(beforeCount);
 
-    // 1-2. 진행률 바 4개 각각 찾기
-    const totalProgress = getProgressBar('전체 준비 진행률');
-    const departureProgress = getProgressBar('출국 준비');
-    const earlyProgress = getProgressBar('초기 정착');
-    const afterProgress = getProgressBar('정착 이후');
+      // When - 공백만 입력하고 추가 버튼 클릭
+      await user.type(input, ' ');
+      await user.click(addButton);
 
+      // Then - 기존 항목 개수 유지
+      expect(within(departureSection).getAllByRole('checkbox'))
+        .toHaveLength(beforeCount);
 
-    // 1-3. Then - 최초 0%인지 확인 
-    // expect(totalProgress).toHaveAttribute('value','0');
-    // expect(departureProgress).toHaveAttribute('value','0');
-    // expect(earlyProgress).toHaveAttribute('value','0');
-    // expect(afterProgress).toHaveAttribute('value','0');    
-    expectProgress(0, 0, 0, 0);
-
-
-    // 2-1. Given 여권 준비하기 체크
-    const passport = screen.getByRole('checkbox',{
-    name : '여권 준비하기',
     });
 
-    // 2-2. When 여권 준비하기 클릭
-    await user.click(passport);
+    // 3. 진행률 계산
+    /*  1. 최초에 모든 단계 0%인지 확인
+        2. 출국 준비 단계에서 여권 준비하기 체크후 전체 진행률 13%, 출국준비 25%, 나머지 단계 0%인지 확인
+        3. 출국 준비 단계에 항목 추가후 전체 진행률 11%, 출국준비20%, 나머지 0% 인지 확인 */
+    test('recalculates progress when a new item is added', async () => {
+      // 1-1. Given
+      const user = userEvent.setup();
+      render(<App />);
 
-    // 2-3. Then 전체준비 진행률 13% , 출국 준비 25%, 초기정착 0, 정착 이후0
-    expect(totalProgress).toHaveAttribute('value','13');
-    expect(departureProgress).toHaveAttribute('value','25');
-    expect(earlyProgress).toHaveAttribute('value','0');
-    expect(afterProgress).toHaveAttribute('value','0');    
-    expectProgress(13, 25, 0, 0);
+      // 1-2. 진행률 바 4개 각각 찾기
+      const totalProgress = getProgressBar('전체 준비 진행률');
+      const departureProgress = getProgressBar('출국 준비');
+      const earlyProgress = getProgressBar('초기 정착');
+      const afterProgress = getProgressBar('정착 이후');
 
-    // 3-1. Given 
-    const departureSection = getSection('출국 준비');
 
-    
-    const input = within(departureSection).getByRole('textbox');
-    const addButton = within(departureSection).getByRole('button', {
-      name: '추가'
+      // 1-3. Then - 최초 0%인지 확인 
+      // expect(totalProgress).toHaveAttribute('value','0');
+      // expect(departureProgress).toHaveAttribute('value','0');
+      // expect(earlyProgress).toHaveAttribute('value','0');
+      // expect(afterProgress).toHaveAttribute('value','0');    
+      expectProgress(0, 0, 0, 0);
+
+
+      // 2-1. Given 여권 준비하기 체크
+      const passport = screen.getByRole('checkbox',{
+      name : '여권 준비하기',
+      });
+
+      // 2-2. When 여권 준비하기 클릭
+      await user.click(passport);
+
+      // 2-3. Then 전체준비 진행률 13% , 출국 준비 25%, 초기정착 0, 정착 이후0
+      expect(totalProgress).toHaveAttribute('value','13');
+      expect(departureProgress).toHaveAttribute('value','25');
+      expect(earlyProgress).toHaveAttribute('value','0');
+      expect(afterProgress).toHaveAttribute('value','0');    
+      expectProgress(13, 25, 0, 0);
+
+      // 3-1. Given 
+      const departureSection = getSection('출국 준비');
+
+      
+      const input = within(departureSection).getByRole('textbox');
+      const addButton = within(departureSection).getByRole('button', {
+        name: '추가'
+      });
+
+      // 3-2. when
+      await user.type(input, '국제운전면허증 발급하기');
+      await user.click(addButton);
+
+      // 3-3. Then
+      // expect(totalProgress).toHaveAttribute('value','11');
+      // expect(departureProgress).toHaveAttribute('value','20');
+      // expect(earlyProgress).toHaveAttribute('value','0');
+      // expect(afterProgress).toHaveAttribute('value','0');    
+      expectProgress(11, 20, 0, 0);
+
+
     });
 
-    // 3-2. when
-    await user.type(input, '국제운전면허증 발급하기');
-    await user.click(addButton);
-
-    // 3-3. Then
-    // expect(totalProgress).toHaveAttribute('value','11');
-    // expect(departureProgress).toHaveAttribute('value','20');
-    // expect(earlyProgress).toHaveAttribute('value','0');
-    // expect(afterProgress).toHaveAttribute('value','0');    
-    expectProgress(11, 20, 0, 0);
-
-
-  });
 })
+
+describe('Editing checklist items', () => {
+
+  test('update the title and keep completion status and progressbar', async () => {
+      // 1. 제목 변경후 저장
+      // 1-1. Given
+      const user = userEvent.setup();
+      render(<App />);
+      // Given
+      // 출국 준비 영역 찾기
+      const departureSection = getSection('출국 준비');
+
+      // 출국 준비 영역 안에서 입력창 찾기
+      const input = within(departureSection).getByRole('textbox');
+
+      // 출국 준비 영역 안에서 추가 버튼 찾기
+      const addButton = within(departureSection).getByRole('button', {
+        name: '추가'
+      });
+      // 항목 추가함.
+      await user.type(input, '국제운전면허증 발급하기');
+      await user.click(addButton);
+      
+      // 추가한 항목의 체크박스 
+      const newItem = within(departureSection).getByRole('checkbox', {
+        name: '국제운전면허증 발급하기',
+      });
+      // 체크박스 클릭
+      await user.click(newItem);
+     
+      // 수정 전 완료 상태 및 진행률 확인
+      expect(newItem).toBeChecked();
+      expectProgress(11, 20, 0, 0);
+
+      
+      // when
+      const editButton = within(departureSection).getByRole('button', {
+        name: '수정'
+      });
+      await user.click(editButton);
+
+      const saveButton = within(departureSection).getByRole('button', {
+        name: '저장'
+      });
+
+      const editInput = within(departureSection).getByRole('textbox', {
+        name: '항목 제목 수정'
+      });
+
+      expect(editInput).toHaveValue('국제운전면허증 발급하기');
+      await user.clear(editInput);
+      await user.type(editInput, '면허따기');
+      await user.click(saveButton);
+        
+      // Then
+      const updatedItem = within(departureSection).getByRole('checkbox', {
+        name: '면허따기',
+      });
+
+      expect(within(departureSection).queryByRole('checkbox', {
+      name: '국제운전면허증 발급하기',
+       })).not.toBeInTheDocument();
+      expect(updatedItem).toBeInTheDocument();
+      expect(updatedItem).toBeChecked();
+      expectProgress(11, 20, 0, 0);
+      
+    });
+
+
+})
+
+
 // 공통함수 영역
 // 단계별 영역 찾기
 function getSection(step: Step) {
