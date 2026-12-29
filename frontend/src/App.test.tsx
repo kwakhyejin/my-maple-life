@@ -429,7 +429,104 @@ describe('Editing checklist items', () => {
     });
 
 
+test('keeps the original title when editing is cancelled', async () => {
+    // 1. 제목 변경후 취소버튼
+    // 1-1. Given
+    const user = userEvent.setup();
+    render(<App />);
+    // Given
+    // 출국 준비 영역 찾기
+    const departureSection = getSection('출국 준비');
+
+    // 출국 준비 영역 안에서 입력창 찾기
+    const input = within(departureSection).getByRole('textbox');
+
+    // 출국 준비 영역 안에서 추가 버튼 찾기
+    const addButton = within(departureSection).getByRole('button', {
+      name: '추가'
+    });
+    // 항목 추가함.
+    await user.type(input, '국제운전면허증 발급하기');
+    await user.click(addButton);
+
+    // 추가한 항목의 체크박스 
+    const newItem = within(departureSection).getByRole('checkbox', {
+      name: '국제운전면허증 발급하기',
+    });
+    // 체크박스 클릭
+    await user.click(newItem);
+    
+    // 수정 전 완료 상태 및 진행률 확인
+    expect(newItem).toBeChecked();
+    expectProgress(11, 20, 0, 0);
+
+    // When: 제목을 바꾼 뒤 취소
+    const editButton = within(departureSection).getByRole('button', {
+      name: '수정'
+    });
+    await user.click(editButton);
+
+    const cancelButton = within(departureSection).getByRole('button', {
+      name: '취소'
+    });
+
+    const editInput = within(departureSection).getByRole('textbox', {
+      name: '항목 제목 수정'
+    });
+
+    expect(editInput).toHaveValue('국제운전면허증 발급하기');
+    await user.clear(editInput);
+    await user.type(editInput, '면허따기');
+    
+    expect(editInput).toHaveValue('면허따기'); // 추가
+
+    await user.click(cancelButton);
+
+    // Then: 기존 제목과 완료 상태 유지
+    // 없어야 하는것들은 queryByRole 사용
+    // 있어야 하는 것들은 getByRole을 사용
+    // originalItem 재선언한 이유는 취소 후에도 useState로 관리하는 상태값이 변하므로 리렌더링됨.
+    const originalItem = within(departureSection).getByRole('checkbox', {
+      name: '국제운전면허증 발급하기',
+    });
+
+    expect(originalItem).toBeInTheDocument();
+
+    // 변경하려던 제목이 존재하지 않는지 확인
+    expect(
+      within(departureSection).queryByRole('checkbox',{
+        name: '면허따기',
+      })
+    ).not.toBeInTheDocument();
+
+    // 수정 입력창이 사라졌는지 확인
+    expect(
+      within(departureSection).queryByRole('textbox', {
+            name: '항목 제목 수정'
+          })
+    ).not.toBeInTheDocument();
+
+    // 완료 상태 및 진행률 유지
+    expect(originalItem).toBeChecked();
+    expectProgress(11, 20, 0, 0);
+
+  });
+
 })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // 공통함수 영역
