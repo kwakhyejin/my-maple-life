@@ -166,6 +166,7 @@
   justify-content: space-between;
   padding: 12px 0;
   border-bottom: 1px solid #edf2ef;
+  gap: 10px;
 }
 
 /* 체크박스 색상 */
@@ -226,4 +227,82 @@
 .checklist-section {
   text-align: left;
   padding: 20px;
+}
+
+/* 체크리스트 항목 정렬 */
+.checklist-list li {
+  gap: 10px;
+}
+
+.checklist-list li > span {
+  margin-left: auto;
+  font-size: 14px;
+  color: #829187;
+}
+
+/* 버튼 공통 스타일 */
+.checklist-list button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  flex-shrink: 0;
+}
+
+/* 수정 버튼 */
+.btn-edit {
+  background-color: #e8f2ec;
+  color: #286348;
+}
+
+.btn-edit:hover {
+  background-color: #d4e8dc;
+}
+
+/* 저장 버튼 */
+.btn-save {
+  background-color: #286348;
+  color: white;
+}
+
+.btn-save:hover {
+  background-color: #194832;
+}
+
+/* 취소 버튼 */
+.btn-cancel {
+  background-color: #f0f1f2;
+  color: #555;
+}
+
+.btn-cancel:hover {
+  background-color: #e2e4e6;
+}
+
+/* 수정 입력창 */
+.edit-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid #dce6df;
+  border-radius: 8px;
+  background-color: #f8fbf9;
+  font-size: 15px;
+  color: #263c30;
+}
+
+.edit-input:focus {
+  outline: none;
+  border-color: #286348;
+  box-shadow: 0 0 0 3px rgba(40, 99, 72, 0.12);
+}
+
+/* 저장 버튼 비활성화 */
+.btn-save:disabled {
+  background-color: #cbd8cf;
+  color: #526458;
+  cursor: not-allowed;
 }

@@ -21,7 +21,9 @@ function App() {
 const [items, setItems] = useState(checklistItems);
 // 타입 명시
 //const [items, setItems] = useState<ChecklistItem[]>(checklistItems);
-  
+
+// 기존 항목 추가용
+
 // 단계별 체크리스트 분류
 const departureItems = items.filter(
   (item) => item.step === '출국 준비'
@@ -61,6 +63,16 @@ const afterItems = items.filter(
       };
         return [...prevItems, newItem];
     });
+  }
+  // prevItems는 전체 배열, item은 전체배열 내 객체 하나
+  function updateItem(id: number, title: string) {
+    setItems((preveItems) => 
+      preveItems.map((item) => 
+        item.id === id
+          ? {...item, title: title }
+          : item
+        )
+      );
   }
 
   // 전체 및 단계별 진행률 계산
@@ -139,12 +151,14 @@ const afterItems = items.filter(
           items={departureItems}
           onToggle={toggleItem}
           onAdd={addItem}
+          onUpadate={updateItem}
         />         
         <ChecklistSection
           title='초기 정착'
           items={earlyItems}
           onToggle={toggleItem}
           onAdd={addItem}
+          onUpadate={updateItem}          
 
         />  
         <ChecklistSection
@@ -152,6 +166,7 @@ const afterItems = items.filter(
           items={afterItems}
           onToggle={toggleItem}
           onAdd={addItem}
+          onUpadate={updateItem}
         />
       </section>
     </main>
