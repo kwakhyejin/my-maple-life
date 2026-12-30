@@ -361,6 +361,7 @@ describe('Progress calculation', () => {
 
 })
 
+// 수정기능 테스트
 describe('Editing checklist items', () => {
 
   test('update the title and keep completion status and progressbar', async () => {
@@ -394,7 +395,6 @@ describe('Editing checklist items', () => {
       expect(newItem).toBeChecked();
       expectProgress(11, 20, 0, 0);
 
-      
       // when
       const editButton = within(departureSection).getByRole('button', {
         name: '수정'
@@ -511,6 +511,76 @@ test('keeps the original title when editing is cancelled', async () => {
     expectProgress(11, 20, 0, 0);
 
   });
+
+  test('keeps the original title when the edited title is empty', async () => {
+
+    // 1-1. Given
+    const user = userEvent.setup();
+    render(<App />);
+    // Given
+    // 출국 준비 영역 찾기
+    const departureSection = getSection('출국 준비');
+
+    // 출국 준비 영역 안에서 입력창 찾기
+    const input = within(departureSection).getByRole('textbox');
+
+    // 출국 준비 영역 안에서 추가 버튼 찾기
+    const addButton = within(departureSection).getByRole('button', {
+      name: '추가'
+    });
+    // 항목 추가함.
+    await user.type(input, '국제운전면허증 발급하기');
+    await user.click(addButton);
+
+    // When: 기존 제목을 지우고 저장 시도
+    const editButton = within(departureSection).getByRole('button', {
+      name: '수정'
+    });
+    await user.click(editButton);
+
+    const saveButton = within(departureSection).getByRole('button', {
+        name: '저장'
+      });
+
+    const cancelButton = within(departureSection).getByRole('button', {
+        name: '취소'
+      });
+
+    const editInput = within(departureSection).getByRole('textbox', {
+      name: '항목 제목 수정'
+    });
+
+    expect(editInput).toHaveValue('국제운전면허증 발급하기');
+    await user.clear(editInput);
+    
+    expect(editInput).toHaveValue('');
+    await user.click(saveButton);
+
+    // Then 
+    // 수정 모드가 유지 되는지 확인
+    expect(
+      within(departureSection).getByRole('textbox', {
+        name: '항목 제목 수정',
+      })
+    ).toHaveValue(''); 
+    await user.click(cancelButton);
+   
+    // 수정 입력창이 사라졌는지 확인
+    expect(
+      within(departureSection).queryByRole('textbox', {
+            name: '항목 제목 수정'
+          })
+    ).not.toBeInTheDocument();
+
+    const originalItem = within(departureSection).getByRole('checkbox', {
+      name: '국제운전면허증 발급하기',
+    });
+
+    expect(originalItem).toBeInTheDocument();
+
+  });
+
+
 
 })
 
