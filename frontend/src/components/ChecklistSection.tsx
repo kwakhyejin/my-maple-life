@@ -15,12 +15,15 @@ type ChecklistSectionProps = {
 };
 
 function ChecklistSection(props: ChecklistSectionProps) {
-    const [title, setTitle] = useState('');
+// 새로운 항목의 입력값 관리
+const [title, setTitle] = useState('');
 
-    // 수정 중인 항목의 ID 관리 
-    const [editingId, setEditingId] = useState<number | null>(null);
-    const [editingTitle, setEditingTitle] = useState('');
-   
+// 현재 수정 중인 항목의 ID 관리
+const [editingId, setEditingId] = useState<number | null>(null);
+
+// 수정 입력창에 입력된 제목 관리
+const [editingTitle, setEditingTitle] = useState('');   
+
   return (
     <section className="checklist-section" 
              aria-label={props.title}>
