@@ -512,7 +512,13 @@ test('keeps the original title when editing is cancelled', async () => {
 
   });
 
-  test('keeps the original title when the edited title is empty', async () => {
+
+//test('keeps the original title when the edited title is empty', async () => {
+// 빈 문자 or 공백 문자열 유효성 검사
+test.each([
+  { label: 'empty', value: ''},
+  { label: 'whitespace only', value: '   '}
+])('keeps the original title when the edited title is $label', async({ value }) => {
 
     // 1-1. Given
     const user = userEvent.setup();
@@ -552,8 +558,12 @@ test('keeps the original title when editing is cancelled', async () => {
 
     expect(editInput).toHaveValue('국제운전면허증 발급하기');
     await user.clear(editInput);
+
+    if(value !== '') {
+      await user.type(editInput, value);
+    }
     
-    expect(editInput).toHaveValue('');
+    expect(editInput).toHaveValue(value);
     await user.click(saveButton);
 
     // Then 
@@ -562,7 +572,7 @@ test('keeps the original title when editing is cancelled', async () => {
       within(departureSection).getByRole('textbox', {
         name: '항목 제목 수정',
       })
-    ).toHaveValue(''); 
+    ).toHaveValue(value); 
     await user.click(cancelButton);
    
     // 수정 입력창이 사라졌는지 확인
@@ -580,7 +590,25 @@ test('keeps the original title when editing is cancelled', async () => {
 
   });
 
+  // 기본 제공 항목들은 수정버튼 없는지 확인
+  test('does not edit when the basic list', async () => {
+    
+    // Given
+    render(<App />);
+   
+    // 기본 체크리스트 8개가 표시되는지 확인
+    //expect(screen.getAllByRole('checkbox')).toHaveLength(8);
+    const checkboxes = screen.getAllByRole('checkbox');
 
+    expect(checkboxes).toHaveLength(8);
+
+    // Then
+    // 수정 버튼이 하나도 없는지 확인
+    expect(
+      screen.queryAllByRole('button', { name: '수정'})
+    ).toHaveLength(0);
+
+  })
 
 })
 
